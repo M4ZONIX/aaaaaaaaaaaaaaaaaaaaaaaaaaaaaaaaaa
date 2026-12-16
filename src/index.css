@@ -26,6 +26,94 @@
   font-variant-numeric: tabular-nums;
 }
 
+.classroom-lobby-shell {
+  background:
+    radial-gradient(ellipse at 18% 68%, rgba(216, 248, 238, 0.62), transparent 32rem),
+    radial-gradient(ellipse at 88% 18%, rgba(224, 229, 255, 0.72), transparent 34rem),
+    #f8faff;
+}
+
+.lobby-header {
+  position: relative;
+  z-index: 10;
+  border-bottom: 1px solid rgba(220, 226, 238, 0.75);
+  background: rgba(251, 252, 255, 0.78);
+  backdrop-filter: blur(18px);
+}
+
+.lobby-main {
+  position: relative;
+}
+
+.lobby-content-grid {
+  position: relative;
+}
+
+.lobby-preview-frame {
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 26px;
+  box-shadow: 0 28px 72px rgba(32, 45, 80, 0.18), 0 6px 20px rgba(32, 45, 80, 0.09);
+}
+
+.lobby-info-panel {
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid rgba(226, 231, 241, 0.92);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 22px 60px rgba(38, 53, 89, 0.09);
+  backdrop-filter: blur(18px);
+}
+
+.lobby-input {
+  border-color: #dce2ed;
+  background: #fbfcff;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.lobby-input:focus {
+  border-color: #536df4;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(83, 109, 244, 0.11);
+}
+
+.lobby-role-switch {
+  background: #f0f3f9;
+}
+
+.lobby-primary {
+  background: linear-gradient(115deg, #536df4, #6658d9);
+  box-shadow: 0 10px 24px rgba(83, 109, 244, 0.25);
+}
+
+.lobby-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(83, 109, 244, 0.32);
+}
+
+.classroom-room-shell {
+  background:
+    radial-gradient(ellipse at 48% -15%, rgba(72, 90, 163, 0.24), transparent 44rem),
+    radial-gradient(ellipse at 4% 100%, rgba(25, 117, 113, 0.12), transparent 34rem),
+    #101522;
+}
+
+.room-topbar {
+  background: rgba(16, 21, 34, 0.74);
+  border-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+}
+
+.room-footer {
+  background: linear-gradient(180deg, rgba(16, 21, 34, 0.72), #101522 75%);
+}
+
+.room-control-dock {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(34, 39, 57, 0.84);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px);
+}
+
 .landing-shell {
   background:
     radial-gradient(ellipse at 82% 36%, rgba(220, 228, 255, 0.72), transparent 34rem),
@@ -744,7 +832,8 @@
   }
 
   .landing-primary:hover,
-  .landing-arrow:hover {
+  .landing-arrow:hover,
+  .lobby-primary:hover {
     transform: none;
   }
 
@@ -761,6 +850,15 @@
 }
 
 @media (max-width: 640px) {
+  .lobby-info-panel {
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+
+  .lobby-preview-frame {
+    border-radius: 22px;
+  }
+
   .classroom-preview {
     min-height: 250px;
     aspect-ratio: 1.18;

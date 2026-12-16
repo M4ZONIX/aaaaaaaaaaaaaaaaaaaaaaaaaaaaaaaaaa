@@ -35,6 +35,7 @@ interface UseClassroomSocketOptions {
 const DEFAULT_RTC_CONFIG: RTCConfiguration = {
   iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }],
 };
+const usePollingTransport = import.meta.env.VITE_REALTIME_TRANSPORT === 'polling';
 
 async function fetchRtcConfig(): Promise<RTCConfiguration> {
   try {
@@ -63,6 +64,9 @@ export function useClassroomSocket(options: UseClassroomSocketOptions) {
   const rtcConfigRef = useRef<RTCConfiguration>(DEFAULT_RTC_CONFIG);
   const joinPayloadRef = useRef<JoinPayload | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
+  const pollingTimerRef = useRef<number | null>(null);
+  const pollingCursorRef = useRef(0);
+  const pollingSendQueueRef = useRef(Promise.resolve());
   const peerConnectionsRef = useRef<Map<string, RTCPeerConnection>>(new Map());
   const localStreamRef = useRef<MediaStream | null>(localStream);
   const callbacksRef = useRef({ onForceMuted, onMicGranted, onRemovedFromRoom, onToast });
@@ -72,6 +76,32 @@ export function useClassroomSocket(options: UseClassroomSocketOptions) {
   }, [onForceMuted, onMicGranted, onRemovedFromRoom, onToast]);
 
   const sendRaw = useCallback((payload: unknown) => {
+    if (usePollingTransport) {
+      const session = joinPayloadRef.current;
+      if (!session) return;
+      pollingSendQueueRef.current = pollingSendQueueRef.current
+        .then(async () => {
+          const response = await fetch(apiUrl('/api/realtime'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              roomId: session.roomId,
+              participantId: session.participantId,
+              message: payload,
+            }),
+          });
+          if (response.ok) return;
+          const result = (await response.json().catch(() => ({}))) as { error?: string };
+          const message = result.error || 'ارسال پیام به کلاس انجام نشد.';
+          setErrorMessage(message);
+          callbacksRef.current.onToast?.(message);
+        })
+        .catch(() => {
+          setConnected(false);
+        });
+      return;
+    }
+
     const ws = wsRef.current;
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify(payload));
@@ -268,6 +298,11 @@ export function useClassroomSocket(options: UseClassroomSocketOptions) {
         const leftId = String(data.participantId || '');
         const reason = data.reason === 'removed' ? 'removed' : 'left';
         if (leftId === localId && reason === 'removed') {
+          if (usePollingTransport) {
+            joinPayloadRef.current = null;
+            if (pollingTimerRef.current) window.clearTimeout(pollingTimerRef.current);
+            setConnected(false);
+          }
           cleanupAllPeers();
           callbacksRef.current.onRemovedFromRoom?.('removed');
           return;
@@ -304,6 +339,11 @@ export function useClassroomSocket(options: UseClassroomSocketOptions) {
 
       if (type === 'meeting:ended') {
         const byHostName = String(data.byHostName || 'میزبان');
+        if (usePollingTransport) {
+          joinPayloadRef.current = null;
+          if (pollingTimerRef.current) window.clearTimeout(pollingTimerRef.current);
+          setConnected(false);
+        }
         meetSounds.play('leave');
         cleanupAllPeers();
         callbacksRef.current.onRemovedFromRoom?.('ended', byHostName);
@@ -459,7 +499,73 @@ export function useClassroomSocket(options: UseClassroomSocketOptions) {
   const connectAndJoin = useCallback(
     (payload: JoinPayload) => {
       joinPayloadRef.current = payload;
+      pollingCursorRef.current = 0;
       setErrorMessage(null);
+
+      if (usePollingTransport) {
+        if (pollingTimerRef.current) window.clearTimeout(pollingTimerRef.current);
+        void fetchRtcConfig().then(async (config) => {
+          rtcConfigRef.current = config;
+          try {
+            const response = await fetch(apiUrl('/api/realtime'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                roomId: payload.roomId,
+                participantId: payload.participantId,
+                message: { type: 'room:join', ...payload },
+              }),
+            });
+            const result = (await response.json()) as {
+              room?: RoomSnapshot;
+              cursor?: number;
+              error?: string;
+            };
+            if (!response.ok || !result.room) {
+              throw new Error(result.error || 'ورود به کلاس انجام نشد.');
+            }
+            pollingCursorRef.current = result.cursor ?? 0;
+            await handleServerEvent({ type: 'room:state', room: result.room });
+            setConnected(true);
+
+            const poll = async () => {
+              if (!joinPayloadRef.current) return;
+              try {
+                const params = new URLSearchParams({
+                  roomId: payload.roomId,
+                  participantId: payload.participantId,
+                  cursor: String(pollingCursorRef.current),
+                });
+                const pollResponse = await fetch(`${apiUrl('/api/realtime')}?${params}`, {
+                  cache: 'no-store',
+                });
+                if (!pollResponse.ok) throw new Error('ارتباط با کلاس قطع شد.');
+                const update = (await pollResponse.json()) as {
+                  events?: Array<Record<string, unknown>>;
+                  cursor?: number;
+                };
+                pollingCursorRef.current = update.cursor ?? pollingCursorRef.current;
+                setConnected(true);
+                for (const event of update.events ?? []) {
+                  await handleServerEvent(event);
+                }
+              } catch {
+                setConnected(false);
+              }
+              if (joinPayloadRef.current) {
+                pollingTimerRef.current = window.setTimeout(() => void poll(), 900);
+              }
+            };
+            void poll();
+          } catch (error) {
+            const message = error instanceof Error ? error.message : 'ارتباط با کلاس برقرار نشد.';
+            setErrorMessage(message);
+            setConnected(false);
+            callbacksRef.current.onToast?.(message);
+          }
+        });
+        return;
+      }
 
       const openSocket = () => {
         if (wsRef.current) {
@@ -511,6 +617,10 @@ export function useClassroomSocket(options: UseClassroomSocketOptions) {
   );
 
   const leaveRoom = useCallback(() => {
+    if (pollingTimerRef.current) {
+      window.clearTimeout(pollingTimerRef.current);
+      pollingTimerRef.current = null;
+    }
     joinPayloadRef.current = null;
     if (reconnectTimerRef.current) {
       window.clearTimeout(reconnectTimerRef.current);
@@ -531,6 +641,9 @@ export function useClassroomSocket(options: UseClassroomSocketOptions) {
     return () => {
       if (reconnectTimerRef.current) {
         window.clearTimeout(reconnectTimerRef.current);
+      }
+      if (pollingTimerRef.current) {
+        window.clearTimeout(pollingTimerRef.current);
       }
       if (wsRef.current) {
         wsRef.current.onclose = null;

@@ -1,7 +1,8 @@
 # کلاس مجازی
 
 کلاس آنلاین فارسی با ویدیو، صدا، چت، وایت‌بورد، نظرسنجی و افکت‌های تصویری.
-سرور: Express + WebSocket (سیگنالینگ WebRTC). فرانت: React + Vite + Tailwind.
+فرانت: React + Vite + Tailwind. توسعه‌ی محلی و Render از Express/WebSocket استفاده می‌کنند؛
+نسخه‌ی Vercel از Functions و Upstash Redis با انتقال رویدادهای HTTP استفاده می‌کند.
 
 ## اجرا روی کامپیوتر
 
@@ -11,23 +12,25 @@ npm run dev        # http://localhost:3000
 npm test
 ```
 
-## انتشار (پیشنهادی: Render رایگان)
+## انتشار روی Vercel
 
-> **Vercel مناسب این پروژه نیست.** سرور اتاق‌ها WebSocket دائمی و حافظه‌ی مشترک می‌خواهد،
-> ولی Vercel فقط تابع‌های کوتاه‌مدت serverless اجرا می‌کند.
+1. مخزن را در Vercel import کنید؛ `vercel.json` بیلد فرانت و مسیرهای API را تنظیم می‌کند.
+2. از Marketplace یک دیتابیس **Upstash Redis** به پروژه متصل کنید تا
+   `UPSTASH_REDIS_REST_URL` و `UPSTASH_REDIS_REST_TOKEN` به‌صورت Environment Variables اضافه شوند.
+3. برای کلاس‌هایی که شبکه‌ی شرکت‌کنندگان به TURN نیاز دارد، متغیرهای TURN را نیز در Vercel تنظیم کنید.
+4. Deploy کنید. توابع `/api/*` روی Vercel اجرا می‌شوند و فایل‌های React از همان دامنه سرو می‌شوند.
 
-1. پروژه را در GitHub بگذارید.
-2. در [render.com](https://render.com) → **New → Blueprint** (یا Web Service) و ریپو را وصل کنید.
-   فایل `render.yaml` تنظیمات را خودش می‌خواند.
-   - Build: `npm install --include=dev && npm run build`
-   - Start: `npm start`
-   - Health check: `/healthz`
-3. بعد از اولین دیپلوی آدرس `https://<name>.onrender.com` آماده است (فرانت و WebSocket روی همین دامنه‌اند).
+Vercel میزبان اجرای فرانت و API است؛ Redisِ مدیریت‌شده از طریق Integration لازم است چون
+توابع serverless حافظه‌ی مشترک یا WebSocket دائمی ندارند. نسخه‌ی Vercel رویدادهای کلاس و
+سیگنالینگ WebRTC را با polling سبک HTTP جابه‌جا می‌کند؛ خودِ جریان صدا و تصویر همچنان
+مستقیم بین مرورگرها با WebRTC برقرار می‌شود. در نتیجه از polling کمی تأخیر بیشتر از WebSocket دارد.
+برای توسعه‌ی محلی نیازی به Redis نیست.
 
-### جلوگیری از خوابیدن (پلن رایگان)
-Render رایگان بعد از حدود ۱۵ دقیقه بدون درخواست می‌خوابد.
-در [uptimerobot.com](https://uptimerobot.com) یک مانیتور HTTP برای `https://<name>.onrender.com/healthz`
-با فاصله‌ی ۵ دقیقه بسازید.
+### انتشار روی Render (اختیاری)
+
+فایل `render.yaml` همچنان اجرای یکپارچه‌ی Express و WebSocket را روی Render تنظیم می‌کند:
+در Render گزینه‌ی **New → Blueprint** را انتخاب و مخزن را وصل کنید. سرور، فرانت و WebSocket
+روی همان دامنه اجرا می‌شوند.
 
 ### سرور TURN (برای اتصال ویدیو)
 بدون TURN، بعضی کاربران (موبایل، شبکه‌های سخت‌گیر) به هم وصل نمی‌شوند. یک سرویس TURN رایگان بگیرید
@@ -40,12 +43,7 @@ Render رایگان بعد از حدود ۱۵ دقیقه بدون درخواست
 | `TURN_CREDENTIAL` | رمز سرویس |
 | `STUN_URLS` (اختیاری) | `stun:stun.cloudflare.com:3478` |
 
-رمز TURN فقط روی سرور می‌ماند و از مسیر `/api/ice` به مرورگر می‌رسد.
-
-### فرانت جدا از سرور (اختیاری)
-اگر فرانت را جای دیگری (مثلاً Vercel یا Netlify) می‌گذارید: هنگام build مقدار
-`VITE_BACKEND_URL=https://<server>.onrender.com` را بدهید و روی سرور `CORS_ORIGIN` را
-روی آدرس فرانت بگذارید.
+رمز TURN فقط در متغیرهای سرور می‌ماند و از مسیر `/api/ice` به مرورگر می‌رسد.
 
 ### Docker
 ```bash
@@ -61,5 +59,6 @@ docker run -p 3000:3000 virtual-classroom
 - افکت‌ها فقط وقتی روشن باشند CPU مصرف می‌کنند. اگر تب مرورگر در پس‌زمینه برود، مرورگر نرخ فریم را کم می‌کند.
 
 ## محدودیت‌ها
-- اتاق‌ها در حافظه‌ی سرور هستند؛ با ری‌استارت سرور پاک می‌شوند.
+- در Vercel، وضعیت اتاق‌ها با Redis نگهداری می‌شود و پس از ۶ ساعت منقضی می‌شود.
+- اتصال ویدیو از WebRTC همتا‌به‌همتا استفاده می‌کند؛ برای شبکه‌های محدود، TURN را تنظیم کنید.
 - فونت‌ها از npm (`@fontsource`) می‌آیند و هیچ درخواستی به Google Fonts زده نمی‌شود.

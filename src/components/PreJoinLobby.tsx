@@ -137,9 +137,9 @@ export const PreJoinLobby: React.FC<PreJoinLobbyProps> = ({
   const activeCount = previewInfo?.participantCount ?? 0;
 
   return (
-    <div className="min-h-[100dvh] bg-white text-[#202124] flex flex-col">
+    <div className="classroom-lobby-shell min-h-[100dvh] text-[#202124] flex flex-col">
       {/* Lobby Top Bar */}
-      <header className="px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4">
+      <header className="lobby-header px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4">
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
@@ -169,8 +169,8 @@ export const PreJoinLobby: React.FC<PreJoinLobbyProps> = ({
       </header>
 
       {/* Main Pre-Join Green Room */}
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-4 sm:py-6">
-        <div className="w-full max-w-[1140px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+      <main className="lobby-main flex-1 flex items-center justify-center px-4 sm:px-6 py-4 sm:py-6">
+        <div className="lobby-content-grid w-full max-w-[1140px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
           {/* Camera Preview Card */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -179,7 +179,7 @@ export const PreJoinLobby: React.FC<PreJoinLobbyProps> = ({
             className="lg:col-span-7 flex flex-col gap-3"
           >
             <div
-              className={`relative w-full aspect-video rounded-2xl overflow-hidden shadow-lg flex items-center justify-center transition-colors duration-300 ${stageBgClass}`}
+              className={`lobby-preview-frame relative w-full aspect-video rounded-2xl overflow-hidden shadow-lg flex items-center justify-center transition-colors duration-300 ${stageBgClass}`}
             >
               {!videoShown && <VisualEffectsOverlay effects={visualEffects} />}
 
@@ -306,7 +306,7 @@ export const PreJoinLobby: React.FC<PreJoinLobbyProps> = ({
           </motion.div>
 
           {/* Right Join Info Panel */}
-          <div className="lg:col-span-5 flex flex-col items-center lg:items-stretch text-center lg:text-right">
+          <div className="lobby-info-panel lg:col-span-5 flex flex-col items-center lg:items-stretch text-center lg:text-right">
             <p className="text-sm text-[#1a73e8] font-medium mb-1">{roomTitle}</p>
             <h1 className="text-[28px] font-normal text-[#202124] mb-3">
               آماده پیوستن هستید؟
@@ -352,7 +352,7 @@ export const PreJoinLobby: React.FC<PreJoinLobbyProps> = ({
                   if (e.key === 'Enter') handleSubmit(false);
                 }}
                 placeholder="مثلاً: استاد محمدی یا سارا حسینی"
-                className="w-full h-12 px-4 rounded-lg border border-[#dadce0] text-[15px] text-[#202124] focus:outline-none focus:border-2 focus:border-[#1a73e8]"
+                className="lobby-input w-full h-12 px-4 rounded-lg border text-[15px] text-[#202124] focus:outline-none"
               />
               {nameError && <p className="mt-1.5 text-xs text-[#d93025]">{nameError}</p>}
             </div>
@@ -362,13 +362,13 @@ export const PreJoinLobby: React.FC<PreJoinLobbyProps> = ({
               <span className="block text-xs font-medium text-[#5f6368] mb-1.5">
                 نقش شما در کلاس
               </span>
-              <div className="grid grid-cols-2 gap-2 p-1 bg-[#f1f3f4] rounded-lg">
+              <div               className="lobby-role-switch grid grid-cols-2 gap-2 p-1 rounded-lg">
                 <button
                   type="button"
                   onClick={() => setRole('student')}
                   className={`py-2 px-3 rounded-md text-sm font-medium transition-colors ${
                     role === 'student'
-                      ? 'bg-white text-[#1a73e8] shadow-sm'
+                      ? 'bg-white text-[#536df4] shadow-sm'
                       : 'text-[#5f6368] hover:text-[#202124]'
                   }`}
                 >
@@ -379,7 +379,7 @@ export const PreJoinLobby: React.FC<PreJoinLobbyProps> = ({
                   onClick={() => setRole('host')}
                   className={`py-2 px-3 rounded-md text-sm font-medium transition-colors ${
                     role === 'host'
-                      ? 'bg-white text-[#1a73e8] shadow-sm'
+                      ? 'bg-white text-[#536df4] shadow-sm'
                       : 'text-[#5f6368] hover:text-[#202124]'
                   }`}
                 >
@@ -405,7 +405,7 @@ export const PreJoinLobby: React.FC<PreJoinLobbyProps> = ({
               <button
                 type="button"
                 onClick={() => handleSubmit(false)}
-                className="min-h-[48px] h-12 px-7 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] text-white font-medium text-[15px] shadow-sm transition-colors whitespace-nowrap"
+                className="lobby-primary min-h-[48px] h-12 px-7 rounded-full text-white font-semibold text-[15px] transition-all whitespace-nowrap"
               >
                 اکنون بپیوندید
               </button>

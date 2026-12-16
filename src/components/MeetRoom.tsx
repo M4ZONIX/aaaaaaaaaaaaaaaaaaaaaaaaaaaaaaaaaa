@@ -321,10 +321,10 @@ export const MeetRoom: React.FC<MeetRoomProps> = ({
     <div
       ref={containerRef}
       data-testid="meet-room"
-      className="h-[100dvh] w-screen bg-[#16181a] text-white flex flex-col overflow-hidden select-none pb-[env(safe-area-inset-bottom)]"
+      className="classroom-room-shell h-[100dvh] w-screen text-white flex flex-col overflow-hidden select-none pb-[env(safe-area-inset-bottom)]"
     >
       {/* Compact Top Bar for Mobile & Desktop Status */}
-      <header className="h-12 px-3 sm:px-5 border-b border-white/5 flex items-center justify-between gap-2 sm:gap-3 shrink-0 bg-[#16181a]">
+      <header className="room-topbar h-12 px-3 sm:px-5 border-b border-white/5 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="text-sm font-medium text-[#e8eaed] truncate">{room.title}</span>
           <span className="text-[#5f6368] hidden sm:inline">·</span>
@@ -590,7 +590,7 @@ export const MeetRoom: React.FC<MeetRoomProps> = ({
       </main>
 
       {/* Bottom Google Meet Control Dock */}
-      <footer className="h-[74px] sm:h-20 px-2 sm:px-6 flex items-center justify-center sm:justify-between gap-2 shrink-0 relative z-30 bg-[#16181a]">
+      <footer className="room-footer h-[74px] sm:h-20 px-2 sm:px-6 flex items-center justify-center sm:justify-between gap-2 shrink-0 relative z-30">
         {/* Start Zone: Clock & Meeting Code */}
         <div className="hidden md:flex items-center gap-3 min-w-0 text-sm text-[#e8eaed]">
           <span className="tabular-nums font-medium">{clock}</span>
@@ -613,7 +613,7 @@ export const MeetRoom: React.FC<MeetRoomProps> = ({
         </div>
 
         {/* Center Zone: Ergonomic Meet Control Dock */}
-        <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 relative px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full bg-[#222428] border border-white/10 shadow-xl">
+        <div className="room-control-dock flex items-center justify-center gap-1.5 sm:gap-2.5 relative px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full border shadow-xl">
           {/* Reaction Picker Popover */}
           <AnimatePresence>
             {reactionBarOpen && (
