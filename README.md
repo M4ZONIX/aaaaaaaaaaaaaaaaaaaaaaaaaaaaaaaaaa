@@ -4,6 +4,15 @@
 فرانت: React + Vite + Tailwind. توسعه‌ی محلی و Render از Express/WebSocket استفاده می‌کنند؛
 نسخه‌ی Vercel از Functions و Upstash Redis با انتقال رویدادهای HTTP استفاده می‌کند.
 
+## انتشار یک‌کلیکی روی Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FM4ZONIX%2Faaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%2Ftree%2Fcopilot%2Finteractive-classroom-redesign&project-name=virtual-classroom&repository-name=virtual-classroom&integration-ids=oac_V3R1GIpkoJorr6fqyiwdhl17)
+
+این دکمه پروژه را از همین شاخه می‌سازد و Upstash Redis را در روند راه‌اندازی پیشنهاد می‌دهد؛
+برای ساخت دیتابیس و افزودن متغیرهای محرمانه باید اتصال را در حساب Vercel تأیید کنید.
+بعد از این تأیید، Deployهای بعدی خودکارند. TURN برای بعضی شبکه‌ها اختیاری است و باید
+اطلاعات سرویس TURN خودتان را جداگانه در تنظیمات Vercel وارد کنید.
+
 ## اجرا روی کامپیوتر
 
 ```bash
@@ -14,8 +23,9 @@ npm test
 
 ## انتشار روی Vercel
 
-1. مخزن را در Vercel import کنید؛ `vercel.json` بیلد فرانت و مسیرهای API را تنظیم می‌کند.
-2. از Marketplace یک دیتابیس **Upstash Redis** به پروژه متصل کنید تا
+1. از دکمه‌ی بالای صفحه استفاده کنید، یا مخزن را دستی در Vercel import کنید؛ `vercel.json`
+   بیلد فرانت و مسیرهای API را تنظیم می‌کند.
+2. اگر دستی import کردید، از Marketplace یک دیتابیس **Upstash Redis** به پروژه متصل کنید تا
    `UPSTASH_REDIS_REST_URL` و `UPSTASH_REDIS_REST_TOKEN` به‌صورت Environment Variables اضافه شوند.
 3. برای کلاس‌هایی که شبکه‌ی شرکت‌کنندگان به TURN نیاز دارد، متغیرهای TURN را نیز در Vercel تنظیم کنید.
 4. Deploy کنید. توابع `/api/*` روی Vercel اجرا می‌شوند و فایل‌های React از همان دامنه سرو می‌شوند.
